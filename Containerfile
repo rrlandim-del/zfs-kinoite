@@ -4,7 +4,7 @@ COPY build_files /
 COPY system_files /system_files
 
 # Base Image
-FROM ghcr.io/ublue-os/bazzite:stable
+FROM quay.io/fedora-ostree-desktops/kinoite:45
 ## Other possible base images include:
 # FROM ghcr.io/ublue-os/bazzite:testing
 # FROM ghcr.io/ublue-os/aurora:stable
@@ -34,7 +34,16 @@ RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     --mount=type=cache,dst=/var/cache \
     --mount=type=cache,dst=/var/log \
     --mount=type=tmpfs,dst=/tmp \
-    /ctx/build.sh
+    /ctx/build.sh && \
+rm -rf /run/dnf /var/lib/dnf/repos /var/lib/rpm-state /run/selinux-policy /var/lib/pcp && \
+    find /boot -mindepth 1 -delete
+RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
+dnf5 install -y  \
+      /ctx/*.rpm \
+      kile okular
+RUN dnf5 clean all && \
+    rm -rf /run/dnf /var/lib/dnf/repos /var/lib/rpm-state /run/selinux-policy /var/lib/pcp /tmp/* \
+    /var/cache/* /var/log/* /var/lib/dnf/*
 
 ### LINTING
 ## Verify final image and contents are correct.
