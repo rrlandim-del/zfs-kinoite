@@ -40,9 +40,9 @@ rm -rf /run/dnf /var/lib/dnf/repos /var/lib/rpm-state /run/selinux-policy /var/l
 RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
 dnf5 install -y  \
       /ctx/*.rpm \
-      kile okular
+      kile okular dkms
 RUN KERNEL_VERSION=$(rpm -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}\n' kernel | head -n 1) && \
-dnf5  install -y kernel-devel-${KERNEL_VERSION} \
+dnf5  install -y kernel-devel-${KERNEL_VERSION} && \
 dkms autoinstall -k ${KERNEL_VERSION} && \
 depmod -a ${KERNEL_VERSION}
 RUN dnf5 clean all && \
